@@ -1,4 +1,4 @@
-/// Made by Mirrox (https://github.com/GHmirrox)
+/// Made by Mirrox (https://github.com/Mirroxorz)
 
 package org.mirrox;
 
