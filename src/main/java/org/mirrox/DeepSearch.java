@@ -44,6 +44,7 @@ public class DeepSearch {
         }
         return bestMove;
     }
+
     public double search(int remainingDepth, boolean side, boolean goalSide){
         if (remainingDepth == 0){
             return board.difference(goalSide);

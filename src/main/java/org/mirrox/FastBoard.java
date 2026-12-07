@@ -11,4 +11,7 @@ public class FastBoard {
     /// invent something myself)
     /// - list of possible moves will be kept all the time, move and undo move will change the list of moves so we don't
     /// have to recalculate all the moves from the start. In most cases it will probably be the most efficient way.
+    public FastBoard(){    }
+
+    public FastBoard(int test){}
 }
