@@ -32,7 +32,7 @@ public class DeepSearch {
 
     public Board.MoveData findBestMove(int depth){
 
-        depth--;
+        depth--; // we do 1 step here
         for (EvaluationBoard.MoveData move : board.getPossibleMoves()){
             EvaluationBoard.EvaluationMoveState state = board.makeMoveWithEvaluation(move);
             double score = search(depth, goalSide, goalSide);
