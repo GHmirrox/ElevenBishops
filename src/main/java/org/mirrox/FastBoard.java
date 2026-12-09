@@ -15,8 +15,7 @@ public class FastBoard {
     /// invent something myself)
     /// - list of possible moves will be kept all the time, move and undo move will change the list of moves so we don't
     /// have to recalculate all the moves from the start. In most cases it will probably be the most efficient way.
-
-
+    
     // pieces: rook, knight, bishop, queen, king, pawn.
     // 12 lists of piece positions?
     // prob doable
