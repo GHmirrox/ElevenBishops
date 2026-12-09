@@ -63,14 +63,18 @@ public class Board {
     boolean sideToMove = true; //true - white to move, false - black to move
 
     //out constants
+    String theme = "Default";
+
     //<editor-fold desc="colors">
     public static final String ANSI_BROWN_BACKGROUND = "\u001B[48;2;110;50;15m";
     public static final String ANSI_WHITE_BACKGROUND = "\u001B[48;2;235;220;210m";
+    public static final String ANSI_LIGHT_GREEN_BACKGROUND = "\u001B[48;2;121;143;90m";
+    public static final String ANSI_GREENY_WHITE_BACKGROUND = "\u001B[48;2;228;229;204m";
     public static final String ANSI_BLACK = "\u001B[30m";
     public static final String ANSI_WHITE = "\u001B[0m";
     //</editor-fold>
     // piece emojis
-    //<editor-fold desc="black emojis">
+    //<editor-fold desc="white emojis">
     public static final String WHITE_KING = "♔";
     public static final String WHITE_QUEEN = "♕";
     public static final String WHITE_ROOK = "♖";
@@ -79,7 +83,7 @@ public class Board {
     public static final String WHITE_PAWN = "♙";
     //</editor-fold>
 
-    //<editor-fold desc="white emojis">
+    //<editor-fold desc="black emojis">
     public static final String BLACK_KING = "♚";
     public static final String BLACK_QUEEN = "♛";
     public static final String BLACK_ROOK = "♜";
@@ -145,6 +149,10 @@ public class Board {
                 };
         }
         findKingPositions();
+    }
+
+    public void setTheme(String theme){
+        this.theme = theme;
     }
     //</editor-fold>
 
@@ -759,11 +767,21 @@ public class Board {
     public String toString(){
         StringBuilder sb = new StringBuilder();
         sb.append("   a  b  c  d  e  f  g  h\n");
+        String whiteBg = "";
+        String blackBg = "";
+        if (theme.equals("Default")){
+            whiteBg = ANSI_WHITE_BACKGROUND;
+            blackBg = ANSI_BROWN_BACKGROUND;
+        } else if (theme.equals("Chess.com")){
+            whiteBg = ANSI_GREENY_WHITE_BACKGROUND;
+            blackBg = ANSI_LIGHT_GREEN_BACKGROUND;
+        }
+
         for (int y = 0; y < 8; y++){
             sb.append(8 - y).append(" ");
             for (int x = 0; x < 8; x++){
                 char piece = board[y][x];
-                String bgColor = (x % 2 == y % 2) ? ANSI_BROWN_BACKGROUND : ANSI_WHITE_BACKGROUND;
+                String bgColor = (x % 2 == y % 2) ? blackBg : whiteBg;
                 sb.append(ANSI_BLACK).append(bgColor).append(" ").append(STRING_PIECES.get(piece)).append(" ");
             }
             sb.append(ANSI_WHITE).append(" ").append(8 - y).append("\n");
