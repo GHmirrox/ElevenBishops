@@ -22,9 +22,6 @@ public class EvaluationBoard extends Board{
     double totalBlackValues = 39;
 
     byte stageValue = 24;
-
-    byte whiteKingPos = 60;
-    byte blackKingPos = 4;
     //</editor-fold>
 
     //<editor-fold desc="position values boards">
@@ -259,6 +256,7 @@ public class EvaluationBoard extends Board{
                 totalWhiteValues -= evaluatePiece(board[yTo][xTo]);
                 totalWhiteValues -= evaluatePositionOfPiece(board[yTo][xTo], xTo, yTo);
             }
+            stageValue -= pieceStageValue(board[yTo][xTo]);
         }
 
         // promotion
@@ -276,18 +274,35 @@ public class EvaluationBoard extends Board{
             else
                 totalBlackValues += 0.05;
         }
-
-        // update king position
-        if (moveCode == -31 || moveCode == -32){
-            if (sideToMove)
-                whiteKingPos = (byte) (xTo + 8 * yTo);
-            else
-                blackKingPos = (byte) (xTo + 8 * yTo);
+        // en passant
+        if (moveCode == 23){
+            if (sideToMove) {
+                totalBlackValues--;
+                totalBlackValues -= evaluatePositionOfPiece('p', xTo, yFrom);
+            } else {
+                totalWhiteValues--;
+                totalWhiteValues -= evaluatePositionOfPiece('p', xTo, yFrom);
+            }
         }
 
         // making a move
         return new EvaluationMoveState(super.makeMove(move),
                 prevWhiteValue, prevBlackValue, prevStageValue);
+    }
+
+    public static byte pieceStageValue(char piece){
+        if (piece <= 'Z')
+            piece += ' ';
+        if (piece == 'n')
+            return 1;
+        else if (piece == 'b')
+            return 1;
+        else if (piece == 'r')
+            return 2;
+        else if (piece == 'q')
+            return 4;
+        else
+            return 0;
     }
 
     // DONE
@@ -302,6 +317,8 @@ public class EvaluationBoard extends Board{
     @Override
     public boolean moveN(int moveNumber){
         if (moveNumber == getPossibleMoves().size())
+            return false;
+        if (getPossibleMoves().isEmpty())
             return false;
         else {
             MoveData move = getPossibleMoves().get(moveNumber);

@@ -237,14 +237,14 @@ public class Board implements Cloneable{
         if (possibleMoves.isEmpty()){
             if (sideToMove){
                 if (isSquareSafe(whiteKingPos % 8, whiteKingPos / 8, false))
-                    boardState = 'b';
-                else
                     boardState = 's';
+                else
+                    boardState = 'b';
             } else {
                 if (isSquareSafe(blackKingPos % 8, blackKingPos / 8, true))
-                    boardState = 'w';
-                else
                     boardState = 's';
+                else
+                    boardState = 'w';
             }
         }
 
@@ -374,7 +374,7 @@ public class Board implements Cloneable{
 
         // en passant
         if (y == 3 && enPassant != -1 && Math.abs(x - enPassant) == 1) {
-            pawnMoves.add(new MoveData(x, y, enPassant, 5, 23));
+            pawnMoves.add(new MoveData(x, y, enPassant, 2, 23));
         }
         return pawnMoves;
     }
@@ -411,7 +411,7 @@ public class Board implements Cloneable{
         }
 
         if (y == 4 && enPassant != -1 && Math.abs(x - enPassant) == 1) {
-            pawnMoves.add(new MoveData(x, y, enPassant, 2, 23));
+            pawnMoves.add(new MoveData(x, y, enPassant, 5, 23));
         }
         return pawnMoves;
     }
@@ -676,6 +676,11 @@ public class Board implements Cloneable{
                     int finalRookPos = ((moveCode % 7) == 2) ? 3 : 5;
                     board[yTo][finalRookPos] = board[yFrom][startRookPos];
                     board[yFrom][startRookPos] = '.';
+                    if (sideToMove){
+                        whiteKingPos = (byte) (xTo + 8*yTo);
+                    } else {
+                        blackKingPos = (byte) (xTo + 8*yTo);
+                    }
                 }
                 // promotion
                 if (moveCode == 21 || moveCode == 22){
@@ -685,12 +690,12 @@ public class Board implements Cloneable{
                 // for rooks
                 if (moveCode == -21 || moveCode == -22){
                     if (yFrom == 0){
-                        if (xFrom == 0) canCastle00 = false;
-                        else if (xFrom == 7) canCastle07 = false;
+                        if (xFrom == 0) canCastle70 = false;
+                        else if (xFrom == 7) canCastle77 = false;
                     }
                     else if (yFrom == 7){
-                        if (xFrom == 0) canCastle70 = false;
-                        else if (xFrom == 7) canCastle77 =false;
+                        if (xFrom == 0) canCastle00 = false;
+                        else if (xFrom == 7) canCastle07 =false;
                     }
                 }
                 // for king
@@ -729,6 +734,9 @@ public class Board implements Cloneable{
     // makes a move by its positional number
     public boolean moveN(int moveNumber){
         ArrayList<MoveData> moves = getPossibleMoves();
+        if (moves.isEmpty())
+            return false;
+
         if (moveNumber == moves.size())
             return false;
         else {

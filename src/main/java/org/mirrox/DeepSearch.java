@@ -2,6 +2,10 @@
 
 package org.mirrox;
 
+import java.util.ArrayList;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
+
 public class DeepSearch {
     // TODO
     //<editor-fold desc="Description">
@@ -20,7 +24,7 @@ public class DeepSearch {
     private final EvaluationBoard board;
     private static final int maxDepth = 15;
     private static final int maxTimePerLayerUntilPruning = 20000000; //milliseconds.
-    private static final int maxLayerTime = 200000000;
+    private static final int maxLayerTime = 1000000000;
     private final boolean goalSide;
     private int lastCountOfLayers = 0;
 
@@ -34,6 +38,7 @@ public class DeepSearch {
         long timeToCalc = 0;
         int currentDepth = 1;
         while (timeToCalc < maxLayerTime){
+            bestScoreDiff = -1000;
             timeToCalc = timeBestMoveForDepth(currentDepth++);
         }
         lastCountOfLayers = currentDepth;
@@ -55,9 +60,14 @@ public class DeepSearch {
 
         depth--; // we do 1 step here
 
+        ArrayList<Board.MoveData> moves = board.getPossibleMoves();
+        if (moves.isEmpty()){
+            return;
+        }
+
         for (EvaluationBoard.MoveData move : board.getPossibleMoves()){
             EvaluationBoard.EvaluationMoveState state = board.makeMoveWithEvaluation(move);
-            double score = search(depth, goalSide, goalSide, alpha, beta);
+            double score = search(depth, false, goalSide, alpha, beta);
             board.undoMove(state);
             if (score > bestScoreDiff){
                 bestMove = move;
@@ -66,17 +76,17 @@ public class DeepSearch {
         }
     }
 
-    public double search(int remainingDepth, boolean side, boolean goalSide, double alpha, double beta){
+    public double search(int remainingDepth, boolean maximizing, boolean goalSide, double alpha, double beta){
         if (remainingDepth == 0){
             return board.difference(goalSide);
         }
-        double score = side ? -1000 : 1000;
-
-        for (Board.MoveData move : board.getMoves()){
+        double score = maximizing ? -1000 : 1000;
+        ArrayList<Board.MoveData> moves = (remainingDepth == 1) ? board.getPossibleMoves() : board.getMoves();
+        for (Board.MoveData move : moves){
             EvaluationBoard.EvaluationMoveState state = board.makeMoveWithEvaluation(move);
-            double tempScore = search(remainingDepth-1, !side, goalSide, alpha, alpha);
+            double tempScore = search(remainingDepth-1, !maximizing, goalSide, alpha, beta);
             board.undoMove(state);
-            if (side){
+            if (maximizing){
                 if (tempScore > score)
                     score = tempScore;
                 if (score > alpha)
