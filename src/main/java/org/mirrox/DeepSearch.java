@@ -3,6 +3,7 @@
 package org.mirrox;
 
 import java.util.ArrayList;
+import java.util.Collections;
 
 public class DeepSearch {
     // TODO
@@ -19,17 +20,25 @@ public class DeepSearch {
 
     private Board.MoveData bestMove;
     public double bestScoreDiff = -1000;
+
     private final EvaluationBoard board;
+    private final ArrayList<Board.MoveData> moves;
+
     private static final int maxDepth = 15;
     private static final int maxTimePerLayerUntilPruning = 20000000; //milliseconds.
     private static final int maxLayerTime = 1000000000;
+
     private final boolean goalSide;
     private int lastCountOfLayers = 0;
+
+    private double lastAlpha;
+    private double lastBeta;
 
 
     public DeepSearch(EvaluationBoard board) {
         this.board = board.clone();
         this.goalSide = board.sideToMove;
+        moves = board.getPossibleMoves();
     }
 
     public Board.MoveData findBestMove(){
@@ -58,19 +67,27 @@ public class DeepSearch {
 
         depth--; // we do 1 step here
 
-        ArrayList<Board.MoveData> moves = board.getPossibleMoves();
         if (moves.isEmpty()){
             return;
         }
+        ArrayList<RatedMoveData> ratedMoves = new ArrayList<>();
 
-        for (EvaluationBoard.MoveData move : board.getPossibleMoves()){
+        for (EvaluationBoard.MoveData move : moves){
             EvaluationBoard.EvaluationMoveState state = board.makeMoveWithEvaluation(move);
             double score = search(depth, false, goalSide, alpha, beta);
+            ratedMoves.add(new RatedMoveData(move, score));
             board.undoMove(state);
             if (score > bestScoreDiff){
                 bestMove = move;
                 bestScoreDiff = score;
             }
+            if (alpha < bestScoreDiff)
+                alpha = bestScoreDiff;
+        }
+        // Sort out moveList
+        Collections.sort(ratedMoves);
+        for (int i = 0; i < ratedMoves.size(); i++){
+            moves.set(i, ratedMoves.get(i).getMove());
         }
     }
 
@@ -92,17 +109,32 @@ public class DeepSearch {
             } else {
                 if(tempScore < score)
                     score = tempScore;
-                if(score < alpha)
-                    alpha = score;
+                if(score < beta)
+                    beta = score;
             }
 
-            if (alpha > beta)
+            if (alpha >= beta)
                 break;
         }
         return score;
     }
 
     public String depth(){
-        return String.format("Depth: %d", lastCountOfLayers);
+        return String.format("Depth: %d", lastCountOfLayers-1);
+    }
+    public static class RatedMoveData implements Comparable<RatedMoveData>{
+        public Board.MoveData move;
+        public double rating;
+        public RatedMoveData(Board.MoveData move, double rating){
+            this.move = move;
+            this.rating = rating;
+        }
+        @Override
+        public int compareTo(RatedMoveData other){
+            return Double.compare(this.rating, other.rating);
+        }
+        public Board.MoveData getMove(){
+            return move;
+        }
     }
 }
