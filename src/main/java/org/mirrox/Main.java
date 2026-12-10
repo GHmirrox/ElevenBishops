@@ -23,7 +23,9 @@ class Main {
         System.out.println(board.stringMoves());
         int move = in.nextInt();
         boolean quit = !board.moveN(move - 1);
-        if (!quit) board.makeMove(new DeepSearch(board).findBestMove(5));
+        DeepSearch search = new DeepSearch(board);
+        if (!quit) board.makeMove(search.findBestMove());
+        System.out.println(search.depth());
         return quit;
     }
 }

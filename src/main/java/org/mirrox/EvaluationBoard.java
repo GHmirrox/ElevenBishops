@@ -133,6 +133,11 @@ public class EvaluationBoard extends Board{
         reevaluateStage();
         findKingPositions();
     }
+
+    @Override
+    public EvaluationBoard clone(){
+        return (EvaluationBoard) super.clone();
+    }
     //</editor-fold>
 
     //<editor-fold desc="evaluating methods">

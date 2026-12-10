@@ -5,7 +5,7 @@ package org.mirrox;
 import java.util.ArrayList;
 import java.util.Map;
 
-public class Board {
+public class Board implements Cloneable{
     // TODO
     //<editor-fold desc="Description">
     /// # This class consists of the game board, stores its state and has functions to find moves in current state.
@@ -153,6 +153,16 @@ public class Board {
 
     public void setTheme(String theme){
         this.theme = theme;
+    }
+
+    // made so i can safely do things
+    @Override
+    public Board clone(){
+        try {
+            return (Board) super.clone();
+        } catch (CloneNotSupportedException e) {
+            throw new AssertionError(e);
+        }
     }
     //</editor-fold>
 

@@ -2,8 +2,6 @@
 
 package org.mirrox;
 
-import java.util.ArrayList;
-
 public class DeepSearch {
     // TODO
     //<editor-fold desc="Description">
@@ -21,31 +19,54 @@ public class DeepSearch {
     public double bestScoreDiff = -1000;
     private final EvaluationBoard board;
     private static final int maxDepth = 15;
-    private static final int maxTimePerLayerUntilPruning = 2000; //milliseconds.
+    private static final int maxTimePerLayerUntilPruning = 20000000; //milliseconds.
+    private static final int maxLayerTime = 200000000;
     private final boolean goalSide;
+    private int lastCountOfLayers = 0;
 
 
-    public DeepSearch(EvaluationBoard board){
-        this.board = board;
+    public DeepSearch(EvaluationBoard board) {
+        this.board = board.clone();
         this.goalSide = board.sideToMove;
     }
 
-    public Board.MoveData findBestMove(int depth){
+    public Board.MoveData findBestMove(){
+        long timeToCalc = 0;
+        int currentDepth = 1;
+        while (timeToCalc < maxLayerTime){
+            timeToCalc = timeBestMoveForDepth(currentDepth++);
+        }
+        lastCountOfLayers = currentDepth;
+        return bestMove;
+    }
+
+    public long timeBestMoveForDepth(int depth){
+        long startTime = System.nanoTime();
+
+        bestMoveForDepth(depth);
+
+        return System.nanoTime() - startTime;
+    }
+
+    public void bestMoveForDepth(int depth){
+
+        double alpha = -1000;
+        double beta = 1000;
 
         depth--; // we do 1 step here
+
         for (EvaluationBoard.MoveData move : board.getPossibleMoves()){
             EvaluationBoard.EvaluationMoveState state = board.makeMoveWithEvaluation(move);
-            double score = search(depth, goalSide, goalSide);
+            double score = search(depth, goalSide, goalSide, alpha, beta);
             board.undoMove(state);
             if (score > bestScoreDiff){
                 bestMove = move;
                 bestScoreDiff = score;
             }
         }
-        return bestMove;
     }
 
-    public double search(int remainingDepth, boolean side, boolean goalSide){
+    public double search(int remainingDepth, boolean side, boolean goalSide, double alpha, double beta){
         if (remainingDepth == 0){
             return board.difference(goalSide);
         }
@@ -53,15 +74,27 @@ public class DeepSearch {
 
         for (Board.MoveData move : board.getMoves()){
             EvaluationBoard.EvaluationMoveState state = board.makeMoveWithEvaluation(move);
-            double tempScore = search(remainingDepth-1, !side, goalSide);
+            double tempScore = search(remainingDepth-1, !side, goalSide, alpha, alpha);
             board.undoMove(state);
             if (side){
                 if (tempScore > score)
                     score = tempScore;
-            } else if(tempScore < score){
-                score = tempScore;
+                if (score > alpha)
+                    alpha = score;
+            } else {
+                if(tempScore < score)
+                    score = tempScore;
+                if(score < alpha)
+                    alpha = score;
             }
+
+            if (alpha > beta)
+                break;
         }
         return score;
+    }
+
+    public String depth(){
+        return String.format("Depth: %d", lastCountOfLayers);
     }
 }
