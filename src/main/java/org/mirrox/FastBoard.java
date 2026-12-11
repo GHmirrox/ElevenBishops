@@ -57,9 +57,34 @@ public class FastBoard {
     byte blackKingPosition = 59;
     //</editor-fold>
 
+    // Bitmasks
+
+    // knight bitmask
+    public static final long[] knightBitmasks = generateKnightBitmasks();
+    public static  long[] generateKnightBitmasks(){
+        long[] res = new long[64];
+        for (int xy = 0; xy < 64; xy++){
+            long knightMoves = 0;
+            int x = xy % 8;
+            int y = xy / 8;
+            int[][] offsetList = {{1, 2}, {2, 1}, {-1, 2}, {-2, 1}, {1, -2}, {2, -1}, {-1, -2}, {-2, -1}};
+            for (int[] offset : offsetList) {
+                byte toX = (byte) (x + offset[0]);
+                byte toY = (byte) (y + offset[1]);
+                if (0 <= toY && toY <= 7 && 0 <= toX && toX <= 7) {
+                    knightMoves |= (1L << (toX + 8*toY));
+                }
+            }
+            res[xy] = knightMoves;
+        }
+        return res;
+    }
+
     // Variables
-    Move[] moves = new Move[256];
+    MoveData[] moves = new MoveData[256];
     int moveCount = 0;
+
+    boolean sideToMove = true;
 
     // Check if bitboards match
     private boolean validateBoards(){
@@ -87,12 +112,17 @@ public class FastBoard {
         }
     }
 
+    public void getMoves(){
+        if (sideToMove){
 
-    public class Move{
+        }
+    }
+
+    public class MoveData{
         byte fromCords;
         byte toCords;
         byte moveCode;
-        public Move(byte from, byte to, byte code){
+        public MoveData(byte from, byte to, byte code){
             fromCords = from;
             toCords = to;
             moveCode = code;
