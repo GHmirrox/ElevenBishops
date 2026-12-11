@@ -11,13 +11,15 @@ public class DeepSearch {
     /// # This class finds an optimal move for side that moves next with use of recursion evaluation of the position
     ///
     /// #### Implemented features:
-    /// 1) Recursion evaluation
+    /// 1) Recursion evaluation (minimax)
+    /// 2) Alpha-beta pruning
+    /// 3) Move ordering
     ///
     /// #### Need to implement in future:
-    /// 1) Alpha-beta pruning
     /// 2) Transposition tables
     //</editor-fold>
 
+    //<editor-fold desc="Variables">
     private Board.MoveData bestMove;
     public double bestScoreDiff = -1000;
 
@@ -33,8 +35,9 @@ public class DeepSearch {
 
     private double lastAlpha;
     private double lastBeta;
+    //</editor-fold>
 
-
+    //<editor-fold desc="Main search logic">
     public DeepSearch(EvaluationBoard board) {
         this.board = board.clone();
         this.goalSide = board.sideToMove;
@@ -85,7 +88,7 @@ public class DeepSearch {
                 alpha = bestScoreDiff;
         }
         // Sort out moveList
-        Collections.sort(ratedMoves);
+        ratedMoves.sort(Collections.reverseOrder());
         for (int i = 0; i < ratedMoves.size(); i++){
             moves.set(i, ratedMoves.get(i).getMove());
         }
@@ -118,10 +121,15 @@ public class DeepSearch {
         }
         return score;
     }
+    //</editor-fold>
 
+    //<editor-fold desc="Other">
     public String depth(){
         return String.format("Depth: %d", lastCountOfLayers-1);
     }
+    //</editor-fold>
+
+    //<editor-fold desc="Auxiliary classes">
     public static class RatedMoveData implements Comparable<RatedMoveData>{
         public Board.MoveData move;
         public double rating;
@@ -137,4 +145,5 @@ public class DeepSearch {
             return move;
         }
     }
+    //</editor-fold>
 }
