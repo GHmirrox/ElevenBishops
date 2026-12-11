@@ -21,19 +21,11 @@ class Main {
     public static boolean cycle(EvaluationBoard board){
         System.out.println(board);
         System.out.println(board.stringMoves());
-        {
-            DeepSearch search = new DeepSearch(board);
-            board.makeMove(search.findBestMove());
-            System.out.println(search.depth());
-        }
-        if (board.getPossibleMoves().isEmpty()){
-            return true;
-        }
-        {
-            DeepSearch search = new DeepSearch(board);
-            board.makeMove(search.findBestMove());
-            System.out.println(search.depth());
-        }
-        return board.getPossibleMoves().isEmpty();
+        int move = in.nextInt();
+        boolean quit = !board.moveN(move - 1);
+        DeepSearch search = new DeepSearch(board);
+        if (!quit) board.makeMove(search.findBestMove());
+        System.out.println(search.depth());
+        return quit;
     }
 }
